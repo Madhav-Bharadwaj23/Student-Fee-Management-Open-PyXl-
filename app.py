@@ -10,7 +10,7 @@ from flask import Flask, request, redirect, url_for, session, flash, send_file, 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "development-only-change-me")
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
-                  SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "true").lower()=="true")
+                  SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "false").lower()=="true")
 ADMIN_USER = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASS = os.environ.get("ADMIN_PASSWORD", "")
 DATA_DIR = Path(os.environ.get("DATA_DIR", "instance"))
