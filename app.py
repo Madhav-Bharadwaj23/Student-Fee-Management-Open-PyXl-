@@ -1,4 +1,4 @@
-import os, threading, secrets
+import os, threading, secrets, html
 from pathlib import Path
 from datetime import date
 from functools import wraps
@@ -205,7 +205,7 @@ def fees():
             s=student(w,str(f[0])); p=paid(w,str(f[0]),str(f[1])); rows.append((f,s[1] if s else "Unknown",p,float(f[4])-p))
     token=csrf()
     body=f"""<div class="eyebrow">Billing configuration</div><h1 class="page-title">Fee structure</h1><div class="card content mb-4" style="max-width:850px"><h6 class="fw-bold mb-3">Set / update student fee</h6><form method="post"><input type="hidden" name="_csrf" value="{token}"><div class="row g-3"><div class="col-md-6"><label class="form-label">Student *</label><select class="form-select" name="roll" required><option value="">Choose student</option>"""
-    body += "".join(f'<option value="{str(r).replace(chr(34),"")}">{str(r)} · {str(n)}</option>' for r,n,c in ss)
+    body += "".join(f'<option value="{html.escape(str(r), quote=True)}">{str(r)} · {html.escape(str(n))}</option>' for r,n,c in ss)
     body += """</select></div><div class="col-md-6"><label class="form-label">Academic year *</label><input class="form-control" name="year" placeholder="2026-27" required></div><div class="col-md-6"><label class="form-label">Total fee (₹) *</label><input class="form-control" name="total" type="number" min=".01" step=".01" required></div><div class="col-md-6"><label class="form-label">Discount (₹)</label><input class="form-control" name="discount" type="number" min="0" step=".01" value="0"></div></div><button class="btn btn-primary mt-4">Save fee structure</button></form></div>
     <div class="card content"><h6 class="fw-bold mb-3">Configured fees</h6><div class="table-responsive"><table class="table"><thead><tr><th>STUDENT</th><th>YEAR</th><th>NET FEE</th><th>PAID</th><th>DUE</th></tr></thead><tbody>{% for f,n,p,d in rows %}<tr><td>{{n}} <span class="mono text-secondary">{{f[0]}}</span></td><td>{{f[1]}}</td><td>{{f[4]|money}}</td><td>{{p|money}}</td><td>{{d|money}}</td></tr>{% else %}<tr><td colspan="5" class="text-center text-secondary">No fee structures yet.</td></tr>{% endfor %}</tbody></table></div></div>"""
     return page("Fee structure","fees",body,rows=rows)
